@@ -1,0 +1,552 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);color:var(--color-text-primary);background:transparent}
+.wrap{max-width:720px;margin:0 auto;padding:1.5rem 1rem}
+.hero{text-align:center;padding:2rem 1rem 1.5rem;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:1.5rem}
+.hero h1{font-size:33px;font-weight:500;margin-bottom:.25rem}
+.hero .professor{font-size:21px;font-weight:500;color:var(--color-text-info);margin-bottom:.3rem}
+.hero p{font-size:20px;color:var(--color-text-secondary)}
+.nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1.5rem}
+.nav button{font-size:18px;padding:5px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nav button:hover{background:var(--color-background-secondary)}
+.nav button.active{background:var(--color-background-info);color:var(--color-text-info);border-color:transparent}
+.section{display:none}
+.section.visible{display:block}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1rem}
+.card h2{font-size:27px;font-weight:500;margin-bottom:.6rem}
+.card h3{font-size:23px;font-weight:500;margin-bottom:.5rem;color:var(--color-text-info)}
+.card p{font-size:21px;line-height:1.7;color:var(--color-text-secondary);margin-bottom:.7rem}
+.card p:last-child{margin-bottom:0}
+.formula{background:var(--color-background-secondary);border-left:3px solid var(--color-border-info);border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;padding:.7rem 1rem;margin:.8rem 0;font-family:var(--font-mono);font-size:20px;color:var(--color-text-primary)}
+.exemplo{background:var(--color-background-success);border:0.5px solid var(--color-border-success);border-radius:var(--border-radius-md);padding:.8rem 1rem;margin:.8rem 0}
+.exemplo .label{font-size:17px;font-weight:500;color:var(--color-text-success);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.4rem}
+.exemplo p{font-size:20px;color:var(--color-text-primary);margin-bottom:.3rem}
+.badge{display:inline-block;font-size:17px;padding:2px 8px;border-radius:var(--border-radius-md);font-weight:500;margin-bottom:.6rem}
+.badge-blue{background:var(--color-background-info);color:var(--color-text-info)}
+.badge-green{background:var(--color-background-success);color:var(--color-text-success)}
+.badge-amber{background:var(--color-background-warning);color:var(--color-text-warning)}
+.badge-red{background:var(--color-background-danger);color:var(--color-text-danger)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:.8rem 0}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:.8rem;text-align:center}
+.metric .val{font-size:33px;font-weight:500;color:var(--color-text-primary)}
+.metric .lbl{font-size:17px;color:var(--color-text-secondary);margin-top:2px}
+.chart-wrap{position:relative;width:100%;margin:.8rem 0}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:.8rem 0;padding:.8rem;background:var(--color-background-secondary);border-radius:var(--border-radius-md)}
+.controls label{font-size:20px;color:var(--color-text-secondary)}
+.controls input[type=range]{flex:1;min-width:100px}
+.controls span{font-size:20px;font-weight:500;min-width:40px;text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin:.5rem 0;font-size:18px;color:var(--color-text-secondary)}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block;flex-shrink:0}
+.tbl{width:100%;border-collapse:collapse;font-size:20px;margin:.8rem 0}
+.tbl th{text-align:left;padding:6px 8px;font-weight:500;background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary)}
+.tbl td{padding:6px 8px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-secondary)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .pos{color:var(--color-text-success);font-weight:500}
+.tbl .neg{color:var(--color-text-danger);font-weight:500}
+.tbl .hl{background:var(--color-background-success)}
+.ask-btn{margin-top:.8rem;font-size:20px;padding:6px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary);cursor:pointer}
+.ask-btn:hover{background:var(--color-background-secondary)}
+</style>
+
+<div class="wrap">
+<div class="hero">
+  <h1>Economia da Engenharia</h1>
+  <div class="professor">Prof. Carlos Souza</div>
+  <p>Material didático · Introdução à análise de investimentos para engenharia mecânica</p>
+</div>
+
+<div class="nav" id="nav"></div>
+<div id="content"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const topics = [
+  {id:'tma',   label:'TMA',             short:'Taxa Mínima de Atratividade'},
+  {id:'pbs',   label:'Payback Simples',  short:'Recuperação do capital'},
+  {id:'pbd',   label:'Payback Descontado', short:'Com valor do dinheiro no tempo'},
+  {id:'vp',    label:'VP',              short:'Valor Presente'},
+  {id:'vpl',   label:'VPL',             short:'Valor Presente Líquido'},
+  {id:'roi',   label:'ROI',             short:'Retorno sobre Capital Investido'},
+  {id:'tir',   label:'TIR',             short:'Taxa Interna de Retorno'},
+  {id:'pe',    label:'Ponto de Equil.', short:'Análise de ponto de equilíbrio'},
+];
+
+let current = 'tma';
+let charts = {};
+
+function destroyChart(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
+
+function renderNav(){
+  const nav = document.getElementById('nav');
+  nav.innerHTML = topics.map(t=>
+    `<button onclick="show('${t.id}')" id="btn-${t.id}" class="${t.id===current?'active':''}">${t.label}</button>`
+  ).join('');
+}
+
+function show(id){
+  current=id;
+  renderNav();
+  Object.keys(charts).forEach(k=>destroyChart(k));
+  document.getElementById('content').innerHTML = sections[id]();
+  setTimeout(()=>{ if(window['initChart_'+id]) window['initChart_'+id](); },50);
+}
+
+const sections = {
+
+tma:()=>`
+<div class="card">
+  <span class="badge badge-blue">conceito fundamental</span>
+  <h2>Taxa Mínima de Atratividade (TMA)</h2>
+  <p>A TMA é a <strong>taxa mínima de retorno</strong> que um investimento deve oferecer para ser considerado viável. É o "piso" de rentabilidade: abaixo dela, não vale a pena investir — é melhor deixar o dinheiro aplicado em alternativas mais seguras (poupança, CDB, Selic).</p>
+  <p>Em outras palavras: a TMA representa o <em>custo de oportunidade</em> do capital. Se uma máquina rende 8% ao ano mas a Selic está a 10%, o investimento não é atrativo.</p>
+  <div class="formula">TMA = Taxa livre de risco + Prêmio de risco do projeto</div>
+  <h3>Como definir a TMA?</h3>
+  <p>· <strong>Taxa livre de risco</strong> — o retorno de um investimento sem risco (ex: Selic, CDI, poupança).<br>
+     · <strong>Prêmio de risco</strong> — um adicional pelo risco específico do projeto.<br>
+     · <strong>Custo de capital da empresa</strong> — a taxa que a empresa paga para se financiar (WACC).</p>
+  <div class="exemplo">
+    <div class="label">exemplo prático</div>
+    <p>Uma indústria analisa comprar uma fresadora CNC. A empresa usa como referência:</p>
+    <p>· Selic: 10,75% a.a. · Prêmio de risco para o setor: 3% · <strong>TMA definida: 13,75% a.a.</strong></p>
+    <p>Qualquer projeto de investimento precisa render <em>mais de 13,75% a.a.</em> para ser aceito.</p>
+  </div>
+  <div class="chart-wrap"><canvas id="cTMA" role="img" aria-label="Comparação de retornos com a TMA de referência">Comparação de retornos</canvas></div>
+  <div class="legend">
+    <span><i style="background:#3B8BD4"></i>Retorno do investimento</span>
+    <span><i style="background:#E24B4A;border-radius:50%"></i>Linha da TMA (13,75%)</span>
+  </div>
+  <button class="ask-btn" onclick="sendPrompt('Como calcular o WACC para definir a TMA de uma empresa?')">Perguntar: como calcular o WACC? ↗</button>
+</div>`,
+
+pbs:()=>`
+<div class="card">
+  <span class="badge badge-amber">análise de risco</span>
+  <h2>Payback Simples</h2>
+  <p>O Payback Simples responde à pergunta: <em>"Em quanto tempo recupero o dinheiro investido?"</em>. É o período necessário para que os retornos acumulados igualem o investimento inicial.</p>
+  <div class="formula">Payback Simples = Investimento Inicial ÷ Retorno Anual Médio</div>
+  <p>É um indicador de <strong>liquidez e risco</strong> — projetos com payback menor são menos arriscados. Porém, tem uma limitação importante: <em>ignora o valor do dinheiro no tempo</em> e os fluxos após a recuperação.</p>
+  <div class="exemplo">
+    <div class="label">exemplo: compra de compressor industrial</div>
+    <p>· Investimento inicial: <strong>R$ 120.000</strong> · Economia anual: <strong>R$ 30.000/ano</strong></p>
+    <p>Payback = R$ 120.000 ÷ R$ 30.000 = <strong>4 anos</strong></p>
+  </div>
+  <h3>Acumulado de fluxo de caixa</h3>
+  <div class="controls">
+    <label>Investimento (R$)</label>
+    <input type="range" min="50000" max="300000" step="10000" value="120000" id="pbsInv" oninput="updPBS()">
+    <span id="pbsInvLbl">R$ 120k</span>
+    <label>Retorno anual (R$)</label>
+    <input type="range" min="10000" max="80000" step="5000" value="30000" id="pbsRet" oninput="updPBS()">
+    <span id="pbsRetLbl">R$ 30k</span>
+  </div>
+  <div class="grid2" id="pbsMetrics"></div>
+  <div class="chart-wrap" style="height:240px"><canvas id="cPBS" role="img" aria-label="Fluxo de caixa acumulado para payback simples">Fluxo acumulado</canvas></div>
+  <button class="ask-btn" onclick="sendPrompt('Qual é o payback simples aceitável para equipamentos industriais?')">Perguntar sobre critérios aceitáveis ↗</button>
+</div>`,
+
+pbd:()=>`
+<div class="card">
+  <span class="badge badge-amber">análise de risco</span>
+  <h2>Payback Descontado</h2>
+  <p>O Payback Descontado considera que <strong>R$ 1,00 hoje vale mais do que R$ 1,00 no futuro</strong>. Cada fluxo futuro é trazido a valor presente antes de acumular.</p>
+  <p>Resultado: o payback descontado é <em>sempre maior ou igual</em> ao payback simples.</p>
+  <div class="formula">VPt = FCt ÷ (1 + TMA)^t  →  Acumular até = Investimento</div>
+  <div class="exemplo">
+    <div class="label">mesmo exemplo: compressor industrial + TMA de 12% a.a.</div>
+    <p>Investimento: R$ 120.000 · Retorno: R$ 30.000/ano · TMA: 12%</p>
+  </div>
+  <div class="controls">
+    <label>TMA (%)</label>
+    <input type="range" min="1" max="30" step="1" value="12" id="pbdTMA" oninput="updPBD()">
+    <span id="pbdTMALbl">12%</span>
+  </div>
+  <div class="grid2" id="pbdMetrics"></div>
+  <div class="chart-wrap" style="height:260px"><canvas id="cPBD" role="img" aria-label="Comparação entre payback simples e descontado">Payback simples vs descontado</canvas></div>
+  <div class="legend">
+    <span><i style="background:#3B8BD4"></i>Acumulado simples</span>
+    <span><i style="background:#1D9E75"></i>Acumulado descontado</span>
+    <span><i style="background:#E24B4A"></i>Investimento inicial</span>
+  </div>
+  <table class="tbl" id="pbdTable"></table>
+  <button class="ask-btn" onclick="sendPrompt('Por que o payback descontado é mais conservador que o simples?')">Entender a diferença em detalhes ↗</button>
+</div>`,
+
+vp:()=>`
+<div class="card">
+  <span class="badge badge-blue">fundamento matemático</span>
+  <h2>Valor Presente (VP)</h2>
+  <p>O Valor Presente responde: <em>"Quanto vale hoje um pagamento que receberei no futuro?"</em>. O dinheiro tem valor no tempo — por causa dos juros, da inflação e do risco.</p>
+  <div class="formula">VP = FV ÷ (1 + i)^n</div>
+  <p>Onde: <strong>FV</strong> = valor futuro · <strong>i</strong> = taxa de juros · <strong>n</strong> = número de períodos</p>
+  <div class="exemplo">
+    <div class="label">exemplo</div>
+    <p>Você vai receber R$ 50.000 daqui a 3 anos. Taxa de desconto: 10% a.a.</p>
+    <p>VP = 50.000 ÷ (1,10)³ = 50.000 ÷ 1,331 = <strong>R$ 37.566</strong></p>
+  </div>
+  <h3>Calculadora interativa de VP</h3>
+  <div class="controls">
+    <label>Valor futuro (R$)</label>
+    <input type="range" min="10000" max="200000" step="5000" value="50000" id="vpFV" oninput="updVP()">
+    <span id="vpFVLbl">R$ 50k</span>
+    <label>Taxa i (%/ano)</label>
+    <input type="range" min="1" max="30" step="1" value="10" id="vpI" oninput="updVP()">
+    <span id="vpILbl">10%</span>
+    <label>Período (anos)</label>
+    <input type="range" min="1" max="20" step="1" value="3" id="vpN" oninput="updVP()">
+    <span id="vpNLbl">3 anos</span>
+  </div>
+  <div class="grid2" id="vpMetrics"></div>
+  <div class="chart-wrap" style="height:240px"><canvas id="cVP" role="img" aria-label="Erosão do valor presente ao longo do tempo">Valor presente ao longo dos anos</canvas></div>
+  <p style="font-size:20px;color:var(--color-text-secondary);margin-top:.5rem">O gráfico mostra como o valor presente <em>diminui</em> conforme o prazo aumenta.</p>
+  <button class="ask-btn" onclick="sendPrompt('Qual é a diferença entre valor presente e valor presente líquido?')">Diferença entre VP e VPL ↗</button>
+</div>`,
+
+vpl:()=>`
+<div class="card">
+  <span class="badge badge-green">critério de decisão</span>
+  <h2>Valor Presente Líquido (VPL)</h2>
+  <p>O VPL soma todos os fluxos de caixa do projeto trazidos a valor presente pela TMA, descontando o investimento inicial.</p>
+  <div class="formula">VPL = Σ [FCt ÷ (1 + TMA)^t] − I₀</div>
+  <p><strong>Regra de decisão:</strong><br>
+  · VPL &gt; 0 → investimento cria valor → <span style="color:var(--color-text-success)">ACEITAR</span><br>
+  · VPL = 0 → retorna exatamente a TMA → indiferente<br>
+  · VPL &lt; 0 → investimento destrói valor → <span style="color:var(--color-text-danger)">REJEITAR</span></p>
+  <div class="exemplo">
+    <div class="label">exemplo: automação de linha de produção</div>
+    <p>Investimento: R$ 200.000 · TMA: 12% · Vida útil: 5 anos<br>
+    Fluxos anuais: R$ 60.000 (anos 1–3) e R$ 70.000 (anos 4–5)</p>
+  </div>
+  <div class="controls">
+    <label>TMA (%)</label>
+    <input type="range" min="1" max="30" step="1" value="12" id="vplTMA" oninput="updVPL()">
+    <span id="vplTMALbl">12%</span>
+  </div>
+  <div class="grid2" id="vplMetrics"></div>
+  <div class="chart-wrap" style="height:250px"><canvas id="cVPL" role="img" aria-label="Fluxos de caixa presentes e VPL acumulado">Fluxos descontados e VPL</canvas></div>
+  <div class="legend">
+    <span><i style="background:#3B8BD4"></i>Fluxo descontado</span>
+    <span><i style="background:#1D9E75"></i>VPL acumulado</span>
+    <span><i style="background:#E24B4A"></i>Investimento</span>
+  </div>
+  <h3 style="margin-top:1rem">Tabela de fluxo de caixa</h3>
+  <table class="tbl" id="vplTable"></table>
+  <button class="ask-btn" onclick="sendPrompt('Como comparar dois projetos usando o VPL quando têm vidas úteis diferentes?')">Comparar projetos com VPL ↗</button>
+</div>`,
+
+roi:()=>`
+<div class="card">
+  <span class="badge badge-green">desempenho</span>
+  <h2>Retorno sobre Capital Investido (ROI)</h2>
+  <p>O ROI mede a <strong>eficiência do investimento</strong> — quantos reais de lucro foram gerados para cada real investido.</p>
+  <div class="formula">ROI = (Ganho total − Investimento) ÷ Investimento × 100%</div>
+  <p><strong>Limitação importante:</strong> o ROI não considera o <em>tempo</em>. Um ROI de 50% é ótimo em 1 ano, mas medíocre em 10 anos.</p>
+  <h3>Calculadora de ROI</h3>
+  <div class="controls">
+    <label>Investimento (R$)</label>
+    <input type="range" min="10000" max="500000" step="10000" value="150000" id="roiInv" oninput="updROI()">
+    <span id="roiInvLbl">R$ 150k</span>
+    <label>Receita total (R$)</label>
+    <input type="range" min="10000" max="800000" step="10000" value="280000" id="roiRec" oninput="updROI()">
+    <span id="roiRecLbl">R$ 280k</span>
+    <label>Custo operacional total (R$)</label>
+    <input type="range" min="0" max="300000" step="5000" value="50000" id="roiCus" oninput="updROI()">
+    <span id="roiCusLbl">R$ 50k</span>
+  </div>
+  <div class="grid2" id="roiMetrics"></div>
+  <div class="chart-wrap" style="height:220px"><canvas id="cROI" role="img" aria-label="Composição do retorno: investimento, receita e lucro">Composição do retorno</canvas></div>
+  <div class="exemplo">
+    <div class="label">exemplo: investimento em forno industrial</div>
+    <p>Investimento: R$ 150.000 · Receita extra em 5 anos: R$ 280.000 · Custos operacionais: R$ 50.000<br>
+    ROI = (280.000 − 50.000 − 150.000) ÷ 150.000 × 100% = <strong>53,3%</strong> em 5 anos (~10,7%/ano)</p>
+  </div>
+  <button class="ask-btn" onclick="sendPrompt('Qual a diferença entre ROI e TIR na avaliação de projetos industriais?')">ROI vs TIR: qual usar? ↗</button>
+</div>`,
+
+tir:()=>`
+<div class="card">
+  <span class="badge badge-blue">critério de decisão</span>
+  <h2>Taxa Interna de Retorno (TIR)</h2>
+  <p>A TIR é a taxa que <strong>zera o VPL</strong> do projeto — o rendimento intrínseco do investimento.</p>
+  <div class="formula">0 = Σ [FCt ÷ (1 + TIR)^t] − I₀  →  descobrir TIR</div>
+  <p><strong>Regra de decisão:</strong><br>
+  · TIR &gt; TMA → projeto viável → <span style="color:var(--color-text-success)">ACEITAR</span><br>
+  · TIR = TMA → indiferente<br>
+  · TIR &lt; TMA → projeto não compensa → <span style="color:var(--color-text-danger)">REJEITAR</span></p>
+  <p>A TIR não tem fórmula fechada — é calculada por iteração numérica. Planilhas e calculadoras financeiras resolvem automaticamente.</p>
+  <div class="exemplo">
+    <div class="label">mesmo projeto de automação (R$ 200.000, fluxos de R$ 60k e R$ 70k, 5 anos)</div>
+    <p>A TIR calculada é <strong>~20,6% a.a.</strong>. Como a TMA é 12%, TIR &gt; TMA → projeto viável.</p>
+  </div>
+  <h3>Gráfico do VPL em função da taxa de desconto</h3>
+  <p style="font-size:20px;color:var(--color-text-secondary);margin-bottom:.5rem">A TIR é o ponto onde a curva cruza o eixo zero. A TMA aparece como linha de decisão.</p>
+  <div class="controls">
+    <label>TMA (%)</label>
+    <input type="range" min="1" max="40" step="1" value="12" id="tirTMA" oninput="updTIR()">
+    <span id="tirTMALbl">12%</span>
+  </div>
+  <div class="grid2" id="tirMetrics"></div>
+  <div class="chart-wrap" style="height:260px"><canvas id="cTIR" role="img" aria-label="Curva do VPL em função da taxa de desconto com destaque na TIR">Curva VPL × Taxa</canvas></div>
+  <div class="legend">
+    <span><i style="background:#3B8BD4"></i>Curva do VPL</span>
+    <span><i style="background:#E24B4A"></i>TIR (VPL = 0)</span>
+    <span><i style="background:#EF9F27"></i>TMA selecionada</span>
+  </div>
+  <button class="ask-btn" onclick="sendPrompt('Quais são as limitações da TIR e quando usar o TIRM?')">Limitações da TIR e TIRM ↗</button>
+</div>`,
+
+pe:()=>`
+<div class="card">
+  <span class="badge badge-amber">análise operacional</span>
+  <h2>Ponto de Equilíbrio (PE)</h2>
+  <p>O Ponto de Equilíbrio é a quantidade produzida/vendida onde a receita total <strong>iguala os custos totais</strong> — nem lucro, nem prejuízo.</p>
+  <p>· <strong>PE Contábil</strong> — baseado em custos e receitas contábeis.<br>
+     · <strong>PE Econômico</strong> — inclui o custo de oportunidade do capital.<br>
+     · <strong>PE Financeiro</strong> — considera apenas fluxos de caixa reais.</p>
+  <div class="formula">PE (unidades) = Custo Fixo Total ÷ (Preço de venda − Custo variável unitário)</div>
+  <div class="formula">Margem de Contribuição (MC) = Preço − Custo variável unitário</div>
+  <div class="exemplo">
+    <div class="label">exemplo: fabricação de peças usinadas</div>
+    <p>Custo fixo mensal: R$ 40.000 · Preço por peça: R$ 25 · Custo variável por peça: R$ 10<br>
+    MC = R$ 15 · PE = 40.000 ÷ 15 = <strong>2.667 peças/mês</strong></p>
+  </div>
+  <div class="controls">
+    <label>Custo fixo (R$/mês)</label>
+    <input type="range" min="5000" max="150000" step="2500" value="40000" id="peCF" oninput="updPE()">
+    <span id="peCFLbl">R$ 40k</span>
+    <label>Preço de venda (R$)</label>
+    <input type="range" min="5" max="200" step="5" value="25" id="pePV" oninput="updPE()">
+    <span id="pePVLbl">R$ 25</span>
+    <label>Custo variável unitário (R$)</label>
+    <input type="range" min="1" max="190" step="1" value="10" id="peCV" oninput="updPE()">
+    <span id="peCVLbl">R$ 10</span>
+  </div>
+  <div class="grid2" id="peMetrics"></div>
+  <div class="chart-wrap" style="height:270px"><canvas id="cPE" role="img" aria-label="Gráfico de ponto de equilíbrio com receita e custo total">Gráfico do ponto de equilíbrio</canvas></div>
+  <div class="legend">
+    <span><i style="background:#3B8BD4"></i>Receita total</span>
+    <span><i style="background:#E24B4A"></i>Custo total</span>
+    <span><i style="background:#D3D1C7"></i>Custo fixo</span>
+  </div>
+  <button class="ask-btn" onclick="sendPrompt('Como calcular o ponto de equilíbrio econômico incluindo a TMA do projeto?')">PE Econômico com TMA ↗</button>
+</div>`,
+};
+
+window.initChart_tma = function(){
+  const cats = ['Poupança','CDB 100%','Selic','Projeto A','TMA ref.','Projeto B','Projeto C'];
+  const vals  = [6.5, 9.8, 10.75, 11.2, 13.75, 16.3, 19.0];
+  const clrs  = vals.map(v=> v===13.75 ? '#E24B4A' : v>13.75 ? '#1D9E75' : '#888780');
+  destroyChart('tma');
+  charts['tma'] = new Chart(document.getElementById('cTMA'),{
+    type:'bar',
+    data:{labels:cats,datasets:[{label:'Retorno % a.a.',data:vals,backgroundColor:clrs}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:0,max:22,ticks:{callback:v=>v+'%'}}}}
+  });
+};
+
+function updPBS(){
+  const inv=+document.getElementById('pbsInv').value;
+  const ret=+document.getElementById('pbsRet').value;
+  document.getElementById('pbsInvLbl').textContent='R$ '+(inv/1000).toFixed(0)+'k';
+  document.getElementById('pbsRetLbl').textContent='R$ '+(ret/1000).toFixed(0)+'k';
+  const pb=+(inv/ret).toFixed(1);
+  document.getElementById('pbsMetrics').innerHTML=`
+    <div class="metric"><div class="val">${pb} anos</div><div class="lbl">Payback simples</div></div>
+    <div class="metric"><div class="val">R$ ${(ret/1000).toFixed(0)}k/ano</div><div class="lbl">Fluxo médio anual</div></div>`;
+  const yrs=10;const labels=[];const data=[];
+  for(let i=0;i<=yrs;i++){labels.push('Ano '+i);data.push(-inv+ret*i);}
+  destroyChart('pbs');
+  charts['pbs']=new Chart(document.getElementById('cPBS'),{
+    type:'line',
+    data:{labels,datasets:[{label:'Acumulado',data,borderColor:'#3B8BD4',backgroundColor:'rgba(59,139,212,0.08)',fill:true,tension:.3,pointRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'R$'+(v/1000).toFixed(0)+'k'}},x:{ticks:{maxRotation:0}}}}
+  });
+}
+window.initChart_pbs = updPBS;
+
+function updPBD(){
+  const inv=120000;const ret=30000;
+  const tma=+document.getElementById('pbdTMA').value/100;
+  document.getElementById('pbdTMALbl').textContent=Math.round(tma*100)+'%';
+  const yrs=12;const lbls=['Ano 0'];const simple=[-inv];const disc=[-inv];
+  let pbS=null,pbD=null;
+  for(let i=1;i<=yrs;i++){
+    lbls.push('Ano '+i);
+    const s=simple[simple.length-1]+ret;
+    const d=disc[disc.length-1]+ret/Math.pow(1+tma,i);
+    simple.push(s);disc.push(d);
+    if(pbS===null&&s>=0)pbS=i;if(pbD===null&&d>=0)pbD=i;
+  }
+  if(!pbS)pbS='>'+yrs;if(!pbD)pbD='>'+yrs;
+  document.getElementById('pbdMetrics').innerHTML=`
+    <div class="metric"><div class="val">${pbS} anos</div><div class="lbl">Payback simples</div></div>
+    <div class="metric"><div class="val">${pbD} anos</div><div class="lbl">Payback descontado (TMA ${Math.round(tma*100)}%)</div></div>`;
+  let rows='<tr><th>Ano</th><th>FC (R$)</th><th>FC descontado</th><th>Acum. simples</th><th>Acum. descontado</th></tr>';
+  for(let i=0;i<=Math.min(8,yrs);i++){
+    const fc=i===0?-inv:ret;
+    const fcd=i===0?-inv:+(ret/Math.pow(1+tma,i)).toFixed(0);
+    const cs=+(simple[i]/1000).toFixed(1);const cd=+(disc[i]/1000).toFixed(1);
+    rows+=`<tr ${cs>=0&&cd>=0?'class="hl"':''}><td>Ano ${i}</td><td class="${fc<0?'neg':'pos'}">${fc<0?'-':''}R$ ${Math.abs(fc/1000).toFixed(0)}k</td><td class="${fcd<0?'neg':'pos'}">${fcd<0?'-':''}R$ ${Math.abs(fcd/1000).toFixed(0)}k</td><td class="${cs>=0?'pos':'neg'}">R$ ${Math.abs(cs).toFixed(1)}k</td><td class="${cd>=0?'pos':'neg'}">R$ ${cd.toFixed(1)}k</td></tr>`;
+  }
+  document.getElementById('pbdTable').innerHTML=rows;
+  destroyChart('pbd');
+  charts['pbd']=new Chart(document.getElementById('cPBD'),{
+    type:'line',
+    data:{labels:lbls,datasets:[
+      {label:'Simples',data:simple,borderColor:'#3B8BD4',backgroundColor:'rgba(59,139,212,0.05)',fill:false,tension:.3,borderDash:[],pointRadius:2},
+      {label:'Descontado',data:disc,borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,0.05)',fill:false,tension:.3,borderDash:[5,3],pointRadius:2},
+      {label:'Zero',data:lbls.map(()=>0),borderColor:'#E24B4A',borderDash:[2,2],borderWidth:1,pointRadius:0,fill:false},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'R$'+(v/1000).toFixed(0)+'k'}}}}
+  });
+}
+window.initChart_pbd = updPBD;
+
+function updVP(){
+  const fv=+document.getElementById('vpFV').value;
+  const i=+document.getElementById('vpI').value/100;
+  const n=+document.getElementById('vpN').value;
+  document.getElementById('vpFVLbl').textContent='R$ '+(fv/1000).toFixed(0)+'k';
+  document.getElementById('vpILbl').textContent=Math.round(i*100)+'%';
+  document.getElementById('vpNLbl').textContent=n+' anos';
+  const vp=+(fv/Math.pow(1+i,n)).toFixed(0);
+  const erosao=+(100-vp/fv*100).toFixed(1);
+  document.getElementById('vpMetrics').innerHTML=`
+    <div class="metric"><div class="val">R$ ${(vp/1000).toFixed(1)}k</div><div class="lbl">Valor Presente</div></div>
+    <div class="metric"><div class="val">${erosao}%</div><div class="lbl">Erosão do valor</div></div>`;
+  const lbls=[];const data=[];
+  for(let t=0;t<=Math.max(n,10);t++){lbls.push('Ano '+t);data.push(+(fv/Math.pow(1+i,t)).toFixed(0));}
+  destroyChart('vp');
+  charts['vp']=new Chart(document.getElementById('cVP'),{
+    type:'line',
+    data:{labels:lbls,datasets:[{label:'Valor Presente',data,borderColor:'#3B8BD4',backgroundColor:'rgba(59,139,212,0.1)',fill:true,tension:.4,pointRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'R$'+(v/1000).toFixed(0)+'k'}}}}
+  });
+}
+window.initChart_vp = updVP;
+
+function calcVPL(tma){
+  const inv=200000;const fcs=[60000,60000,60000,70000,70000];
+  let vpl=-inv;
+  for(let t=1;t<=5;t++) vpl+=fcs[t-1]/Math.pow(1+tma,t);
+  return vpl;
+}
+function updVPL(){
+  const tma=+document.getElementById('vplTMA').value/100;
+  document.getElementById('vplTMALbl').textContent=Math.round(tma*100)+'%';
+  const inv=200000;const fcs=[60000,60000,60000,70000,70000];
+  const lbls=['Ano 0','Ano 1','Ano 2','Ano 3','Ano 4','Ano 5'];
+  const discFlows=[-inv,...fcs.map((f,i)=>+(f/Math.pow(1+tma,i+1)).toFixed(0))];
+  const acum=[];let s=0;discFlows.forEach(f=>{s+=f;acum.push(+(s).toFixed(0));});
+  const vpl=+calcVPL(tma).toFixed(0);
+  const viavel=vpl>0;
+  document.getElementById('vplMetrics').innerHTML=`
+    <div class="metric"><div class="val" style="color:${viavel?'var(--color-text-success)':'var(--color-text-danger)'}">R$ ${(vpl/1000).toFixed(1)}k</div><div class="lbl">VPL</div></div>
+    <div class="metric"><div class="val" style="color:${viavel?'var(--color-text-success)':'var(--color-text-danger)'}">${viavel?'VIÁVEL':'INVIÁVEL'}</div><div class="lbl">Decisão (TMA ${Math.round(tma*100)}%)</div></div>`;
+  let rows='<tr><th>Ano</th><th>FC (R$)</th><th>FC descontado</th><th>VPL acumulado</th></tr>';
+  discFlows.forEach((f,i)=>{
+    const orig=i===0?-inv:fcs[i-1];
+    rows+=`<tr ${i===5?'class="hl"':''}><td>${lbls[i]}</td><td class="${orig<0?'neg':'pos'}">${orig<0?'-R$ ':'R$ '}${Math.abs(orig/1000).toFixed(0)}k</td><td class="${f<0?'neg':'pos'}">${f<0?'-R$ ':'R$ '}${Math.abs(f/1000).toFixed(0)}k</td><td class="${acum[i]>=0?'pos':'neg'}">R$ ${(acum[i]/1000).toFixed(1)}k</td></tr>`;
+  });
+  document.getElementById('vplTable').innerHTML=rows;
+  destroyChart('vpl');
+  charts['vpl']=new Chart(document.getElementById('cVPL'),{
+    type:'bar',
+    data:{labels:lbls,datasets:[
+      {label:'FC descontado',data:discFlows,backgroundColor:discFlows.map(v=>v<0?'#E24B4A':'#3B8BD4'),order:2},
+      {label:'VPL acumulado',data:acum,type:'line',borderColor:'#1D9E75',backgroundColor:'transparent',pointRadius:4,tension:.3,order:1},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'R$'+(v/1000).toFixed(0)+'k'}}}}
+  });
+}
+window.initChart_vpl = updVPL;
+
+function updROI(){
+  const inv=+document.getElementById('roiInv').value;
+  const rec=+document.getElementById('roiRec').value;
+  const cus=+document.getElementById('roiCus').value;
+  document.getElementById('roiInvLbl').textContent='R$ '+(inv/1000).toFixed(0)+'k';
+  document.getElementById('roiRecLbl').textContent='R$ '+(rec/1000).toFixed(0)+'k';
+  document.getElementById('roiCusLbl').textContent='R$ '+(cus/1000).toFixed(0)+'k';
+  const lucro=rec-cus-inv;
+  const roi=+(lucro/inv*100).toFixed(1);
+  document.getElementById('roiMetrics').innerHTML=`
+    <div class="metric"><div class="val" style="color:${roi>0?'var(--color-text-success)':'var(--color-text-danger)'}">${roi}%</div><div class="lbl">ROI total</div></div>
+    <div class="metric"><div class="val" style="color:${lucro>0?'var(--color-text-success)':'var(--color-text-danger)'}">R$ ${(lucro/1000).toFixed(0)}k</div><div class="lbl">Lucro líquido</div></div>`;
+  destroyChart('roi');
+  charts['roi']=new Chart(document.getElementById('cROI'),{
+    type:'bar',
+    data:{labels:['Investimento','Custos oper.','Receita bruta','Lucro líquido'],
+      datasets:[{label:'R$',data:[inv,cus,rec,lucro],backgroundColor:['#888780','#E24B4A','#3B8BD4',lucro>0?'#1D9E75':'#E24B4A']}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'R$'+(v/1000).toFixed(0)+'k'}}}}
+  });
+}
+window.initChart_roi = updROI;
+
+function calcTIRVPL(rate){
+  const inv=200000;const fcs=[60000,60000,60000,70000,70000];
+  let v=-inv;
+  for(let t=1;t<=5;t++) v+=fcs[t-1]/Math.pow(1+rate,t);
+  return v;
+}
+function findTIR(){
+  let lo=0,hi=2;for(let i=0;i<100;i++){const m=(lo+hi)/2;calcTIRVPL(m)>0?lo=m:hi=m;}return(lo+hi)/2;
+}
+function updTIR(){
+  const tma=+document.getElementById('tirTMA').value/100;
+  document.getElementById('tirTMALbl').textContent=Math.round(tma*100)+'%';
+  const tir=findTIR();
+  const vplTMA=+calcTIRVPL(tma).toFixed(0);
+  const viavel=tir>tma;
+  document.getElementById('tirMetrics').innerHTML=`
+    <div class="metric"><div class="val">${(tir*100).toFixed(1)}%</div><div class="lbl">TIR calculada</div></div>
+    <div class="metric"><div class="val" style="color:${viavel?'var(--color-text-success)':'var(--color-text-danger)'}">${viavel?'VIÁVEL':'INVIÁVEL'}</div><div class="lbl">TIR ${viavel?'>':'<'} TMA (${Math.round(tma*100)}%)</div></div>`;
+  const rates=[];const vpls=[];
+  for(let r=0;r<=50;r+=1){rates.push(r+'%');vpls.push(+calcTIRVPL(r/100).toFixed(0));}
+  destroyChart('tir');
+  charts['tir']=new Chart(document.getElementById('cTIR'),{
+    type:'line',
+    data:{labels:rates,datasets:[
+      {label:'VPL',data:vpls,borderColor:'#3B8BD4',backgroundColor:'rgba(59,139,212,0.08)',fill:true,tension:.4,pointRadius:0},
+      {label:'VPL=0',data:rates.map(()=>0),borderColor:'#E24B4A',borderDash:[3,3],borderWidth:1.5,pointRadius:0,fill:false},
+      {label:'TMA',data:rates.map((r,i)=>i===Math.round(tma*100)?vpls[i]:null),borderColor:'#EF9F27',pointBackgroundColor:'#EF9F27',pointRadius:rates.map((r,i)=>i===Math.round(tma*100)?7:0),type:'scatter'},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'R$'+(v/1000).toFixed(0)+'k'}},x:{ticks:{maxTicksLimit:11}}}}
+  });
+}
+window.initChart_tir = updTIR;
+
+function updPE(){
+  const cf=+document.getElementById('peCF').value;
+  const pv=+document.getElementById('pePV').value;
+  const cv=+document.getElementById('peCV').value;
+  document.getElementById('peCFLbl').textContent='R$ '+(cf/1000).toFixed(0)+'k';
+  document.getElementById('pePVLbl').textContent='R$ '+pv;
+  document.getElementById('peCVLbl').textContent='R$ '+cv;
+  const mc=pv-cv;
+  if(mc<=0){document.getElementById('peMetrics').innerHTML='<div class="metric"><div class="val" style="color:var(--color-text-danger)">Inviável</div><div class="lbl">MC negativa</div></div>';return;}
+  const pe=+(cf/mc).toFixed(0);
+  document.getElementById('peMetrics').innerHTML=`
+    <div class="metric"><div class="val">${pe.toLocaleString('pt-BR')}</div><div class="lbl">PE (unidades/mês)</div></div>
+    <div class="metric"><div class="val">R$ ${mc.toFixed(0)}</div><div class="lbl">Margem de Contribuição</div></div>`;
+  const max=Math.ceil(pe*2.5);const step=Math.ceil(max/10);
+  const qtds=[];const recs=[];const cts=[];
+  for(let q=0;q<=max;q+=step){qtds.push(q);recs.push(q*pv);cts.push(cf+q*cv);}
+  destroyChart('pe');
+  charts['pe']=new Chart(document.getElementById('cPE'),{
+    type:'line',
+    data:{labels:qtds.map(q=>q.toLocaleString('pt-BR')),datasets:[
+      {label:'Receita total',data:recs,borderColor:'#3B8BD4',backgroundColor:'rgba(59,139,212,0.05)',fill:false,tension:.1,pointRadius:2},
+      {label:'Custo total',data:cts,borderColor:'#E24B4A',backgroundColor:'rgba(226,75,74,0.05)',fill:false,tension:.1,pointRadius:2},
+      {label:'Custo fixo',data:qtds.map(()=>cf),borderColor:'#B4B2A9',borderDash:[4,3],borderWidth:1,pointRadius:0,fill:false},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'R$'+(v/1000).toFixed(0)+'k'}},x:{ticks:{maxTicksLimit:8}}}}
+  });
+}
+window.initChart_pe = updPE;
+
+renderNav();
+show('tma');
+</script>
